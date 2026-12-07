@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Per-room content toggles. Spec: docs/11-spec-content-toggles.md
+
+    v0.1 is ZERO-DEPENDENCY (game assemblies only) and hand-configured via JSON in the Godot
+    user dir. BaseLib arrives in v0.2 for the in-game settings panel and host-config sync.
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>Sts2RoomFilter</AssemblyName>
+    <RootNamespace>Sts2RoomFilter</RootNamespace>
+    <Version>0.3.3</Version>
+    <Sts2VerifiedAgainst>0.111.1</Sts2VerifiedAgainst>
+  </PropertyGroup>
+
+
+  <!-- Generated/SpireContentIds.cs comes from tools/gen-content-ids.py.
+       Regenerate after every game patch; do not hand-edit. -->
+  <Target Name="WarnIfGeneratedIdsMissing" BeforeTargets="BeforeCompile"
+          Condition="!Exists('$(MSBuildProjectDirectory)\Generated\SpireContentIds.cs')">
+    <Error Text="Generated/SpireContentIds.cs is missing. Run: python tools/gen-content-ids.py --fetch" />
+  </Target>
+
+</Project>

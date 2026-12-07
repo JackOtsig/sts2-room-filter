@@ -1,0 +1,12 @@
+{
+  "id": "Sts2RoomFilter",
+  "name": "Room Filter",
+  "author": "Jack",
+  "description": "A checkbox per event, encounter, elite, boss and Ancient. Unticked content is excluded from map generation pools. In co-op the host's choices apply.",
+  "version": "0.3.3",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "min_game_version": "0.111.1",
+  "dependencies": []
+}
