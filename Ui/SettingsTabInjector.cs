@@ -271,6 +271,7 @@ internal static class SettingsTabInjector
                 else if (node is RichTextLabel label) label.Text = text;
             }
 
+            _rows = rows;
             foreach (var (id, box) in rows)
             {
                 box.IsTicked = !FilterConfig.IsDisabled(id);   // ticked == allowed to appear
@@ -295,6 +296,20 @@ internal static class SettingsTabInjector
     private static bool IsModInjected(string? name) =>
         name is not null && (name.StartsWith("RoomFilter", StringComparison.Ordinal)
                              || name.StartsWith("ModdedSave", StringComparison.Ordinal));
+
+    private static IReadOnlyCollection<(string id, NRunModifierTickbox box)> _rows = [];
+
+    /// <summary>Puts the ticks in line with the list after something else changed it.</summary>
+    internal static void RefreshTicks()
+    {
+        _applyingInitialState = true;
+        try
+        {
+            foreach (var (id, box) in _rows)
+                if (GodotObject.IsInstanceValid(box)) box.IsTicked = !FilterConfig.IsDisabled(id);
+        }
+        finally { _applyingInitialState = false; }
+    }
 
     private static void OnRowToggled(
         string contentId, NTickbox box, Dictionary<string, List<NRunModifierTickbox>> boxesById)

@@ -59,7 +59,7 @@ internal static class GenerateRoomsPatch
     private static Func<string, bool> _isDisabled = FilterConfig.IsDisabled;
 
     private static bool AnyDisabled(bool isMultiplayer) =>
-        isMultiplayer ? HostFilterSync.RunFilter!.Count > 0 : FilterConfig.DisabledCount > 0;
+        isMultiplayer ? HostFilterSync.RunFilter!.Count > 0 : ModMenuPage.FilterRooms && FilterConfig.DisabledCount > 0;
 
     internal static bool Resolve(out string? error)
     {

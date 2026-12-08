@@ -10,7 +10,7 @@
   <PropertyGroup>
     <AssemblyName>Sts2RoomFilter</AssemblyName>
     <RootNamespace>Sts2RoomFilter</RootNamespace>
-    <Version>0.3.3</Version>
+    <Version>0.4.0</Version>
     <Sts2VerifiedAgainst>0.111.1</Sts2VerifiedAgainst>
   </PropertyGroup>
 

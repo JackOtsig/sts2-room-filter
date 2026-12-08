@@ -68,7 +68,7 @@ internal static class HostFilterSync
     }
 
     private static HashSet<string> SnapshotLocal() =>
-        new(FilterConfig.SnapshotDisabled(), StringComparer.Ordinal);
+        new(ModMenuPage.FilterRooms ? FilterConfig.SnapshotDisabled() : [], StringComparer.Ordinal);
 
     /// <summary>Host: freeze the filter at the moment the run starts.</summary>
     [HarmonyPatch(typeof(StartRunLobby), "BeginRunForAllPlayers")]

@@ -30,5 +30,21 @@ internal static partial class L
         // Tooltip on a refused toggle
         ["{0} cannot be disabled: at least one of every room type must stay enabled in each act."] =
             "無法禁用{0}：每個階段的每種房間都必須至少保留一項啟用。",
+
+        // SSMM: settings and Control Panel
+        ["Filter rooms"] =
+            "過濾房間",
+        ["Turn this off to play with every room without losing your checkboxes. Applies to your next run. In co-op, the host's choice counts."] =
+            "關閉後會使用所有房間，但會保留你的勾選。從下一局開始生效。聯機時以房主的設定為準。",
+        ["Show what's turned off"] =
+            "顯示已禁用的房間",
+        ["Every room is allowed."] =
+            "所有房間都已允許。",
+        ["Allow every room again"] =
+            "重新允許所有房間",
+        ["Ticks every checkbox. Your old list is kept next to it as filter.backup.json."] =
+            "勾選所有選項。舊列表會在同一位置儲存為filter.backup.json。",
+        ["Every room is allowed again, from your next run."] =
+            "從下一局開始，所有房間都會重新允許。",
     };
 }
