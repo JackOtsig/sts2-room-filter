@@ -2,22 +2,32 @@
 
 A mod for Slay the Spire 2. [Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3816214741).
 
-Room Filter adds a **Rooms** tab to the game's Settings screen with 147 checkboxes, one for every normal encounter, elite, boss, event and Ancient in the game. They're sorted by act and room type, with a heading for each group.
+Room Filter gives you 147 checkboxes for the game's normal encounters, elites, bosses, events and Ancients. They're sorted by act and room type, with a heading for each group.
 
 Untick a room and the map stops generating it. Use it on the event you've read forty times, the elite that wrecks one particular character, or the Ancient you never pick.
 
-The tab is made from the game's own settings widgets, so it looks like part of the menu.
+## Where the checkboxes are
+
+- With SSMM (Slay the Spire Mod Menu) 0.2.0 or newer, they're in Room Filter's settings there. You can search them, fold each group, turn a whole group on or off, and switch the filter off without losing your list.
+- Without SSMM, they're in a **Rooms** tab in the game's Settings screen. You don't need SSMM to use this mod.
+
+Changes apply from your next run.
 
 If you untick so much that an act can't be generated, the run won't start and a message tells you why. Each act needs at least one room of each type left ticked.
 
-In co-op, the host's checkboxes apply to everyone. They're sent to the other players when the run starts, so everyone plays the same map, and the other players' own checkboxes are ignored for that run. The Rooms tab says so at the top.
+## Co-op
 
-**Co-op:** this mod changes gameplay, so everyone in the lobby needs the same version of it or the game won't let them join.
+The host's checkboxes apply to everyone, and only the host needs the mod.
+
+- If everyone has the same version, the run starts with the host's list.
+- If someone doesn't, the run starts with every room, and the host is asked whether to reload it. The others go back to the main menu and join again, once, and the rest of the run uses the host's list. The host can also keep all the rooms.
+
+Other players' own checkboxes are ignored.
 
 ## Known limitations
 
 - Room names come from the game's own text, so they show in your language. The mod's own text is in English or Chinese (Simplified or Traditional).
-- Sections don't collapse yet, so it's a long scroll.
+- Sections don't collapse in the Rooms tab, so it's a long scroll. They do in SSMM.
 
 ## Building
 
@@ -31,10 +41,12 @@ The code in this repo is under the [MIT license](LICENSE). This is an unofficial
 
 ## 简体中文
 
-在游戏设置中新增“房间”标签页，游戏中的每一个普通战斗、精英、Boss、事件和先古之民都有一个勾选框，按幕和房间类型分组。取消勾选后，地图就不再生成该房间。
+为游戏中的普通战斗、精英、Boss、事件和先古之民提供147个勾选框，按幕和房间类型分组。取消勾选后，地图就不再生成该房间。
+
+如果装有SSMM（Slay the Spire Mod Menu）0.2.0或更新版本，勾选框在SSMM的Room Filter设置中；否则在游戏设置的“房间”标签页中。本模组不需要SSMM也能使用。
 
 如果取消得太多，导致某一幕无法生成，这局游戏就不会开始，并会提示原因：每一幕的每种房间类型至少要保留一个。
 
-多人游戏中以房主的勾选为准，开局时同步给所有玩家。多人游戏中，所有玩家都需要安装相同版本的本模组，否则无法加入。
+多人游戏中以房主的勾选为准，只有房主需要安装本模组。如果有玩家没有安装，本局会先以所有房间开始，房主可以选择重新加载一次，其他玩家重新加入后即使用房主的列表。
 
 本模组的界面文字支持简体中文和繁體中文，跟随游戏的语言设置。

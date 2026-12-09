@@ -15,7 +15,7 @@ namespace Sts2RoomFilter;
 /// ModManifest, so dropping a config there would have it parsed as a (broken) mod manifest.
 /// The LAN Multiplayer mod puts its settings in the user dir for exactly this reason.
 ///
-/// Edited in-game via the "Rooms" tab in Settings (v0.2), or by hand. Both read/write this file.
+/// Edited in SSMM (ModMenuPage), in the "Rooms" tab in Settings for players without it, or by hand.
 /// </summary>
 public static class FilterConfig
 {
@@ -39,6 +39,9 @@ public static class FilterConfig
     private static HashSet<string> _disabled = new(StringComparer.Ordinal);
 
     public static int DisabledCount => _disabled.Count;
+
+    /// <summary>filter.json is there but couldn't be read at launch. Nothing is filtered, and the file is left alone.</summary>
+    public static bool Unreadable { get; private set; }
 
     public static bool IsDisabled(string contentId) => _disabled.Contains(contentId);
 
@@ -87,6 +90,7 @@ public static class FilterConfig
             // Fail OPEN: a malformed config must never stop the game from launching, and
             // "everything enabled" is the harmless interpretation.
             _disabled = new HashSet<string>(StringComparer.Ordinal);
+            Unreadable = true;
             Main.Logger.Error($"Could not read {ConfigPath}, running unfiltered: {ex.Message}");
         }
     }
@@ -104,7 +108,7 @@ public static class FilterConfig
                 "In co-op the HOST's list applies to everyone; it is sent with the seed when the run",
                 "starts. A joining player's own list is ignored for that run.",
                 "RULE: every room type must keep at least one entry enabled in every act.",
-                "  The Settings > Rooms menu refuses a toggle that would break this. If you edit",
+                "  The menu (SSMM, or Settings > Rooms without it) refuses a change that would break this. If you edit",
                 "  this file by hand and break it, the run REFUSES TO START and the log says which",
                 "  act and which type is empty - it does not silently fix it for you.",
                 "  Note shared events count toward every act, so disabling all of one act's own",
@@ -170,7 +174,8 @@ public static class FilterConfig
     public abstract record MenuEntry;
 
     /// <param name="Level">0 = act heading (gets a divider above it), 1 = room-type subheading.</param>
-    public sealed record MenuHeading(string Text, int Level) : MenuEntry;
+    /// <param name="Count">How many toggles a room-type subheading has under it. SSMM counts them itself.</param>
+    public sealed record MenuHeading(string Text, int Level, int Count = 0) : MenuEntry;
 
     public sealed record MenuToggle(string Id, string Label) : MenuEntry;
 
@@ -206,7 +211,7 @@ public static class FilterConfig
                           .ToList();
             if (list.Count == 0) return;
 
-            Heading(L.F("{0} ({1})", subheading, list.Count), 1);
+            entries.Add(new MenuHeading(subheading, 1, list.Count));
             foreach (var (id, label) in list)
                 entries.Add(new MenuToggle(id, label));
         }
@@ -339,23 +344,29 @@ public static class FilterConfig
         else _disabled.Remove(contentId);
     }
 
-    /// <summary>Persist the current set, preserving the readme block.</summary>
+    /// <summary>Replaces the whole list and saves it. If it can't be saved, the old list stays and this throws.</summary>
+    public static void Replace(IEnumerable<string> disabled)
+    {
+        var before = _disabled;
+        _disabled = new HashSet<string>(disabled, StringComparer.Ordinal);
+        try
+        {
+            Write();
+        }
+        catch
+        {
+            _disabled = before;
+            throw;
+        }
+        Main.Logger.Info($"Filter changed: {_disabled.Count} item(s) disabled. Applies to your next run.");
+    }
+
+    /// <summary>Persist the current set. A failure is only logged.</summary>
     public static void Save()
     {
         try
         {
-            Directory.CreateDirectory(ConfigDirectory);
-            ConfigFile file;
-            if (File.Exists(ConfigPath))
-            {
-                file = JsonSerializer.Deserialize<ConfigFile>(File.ReadAllText(ConfigPath), _json) ?? new ConfigFile();
-            }
-            else
-            {
-                file = new ConfigFile();
-            }
-            file.Disabled = _disabled.OrderBy(id => id, StringComparer.Ordinal).ToList();
-            File.WriteAllText(ConfigPath, JsonSerializer.Serialize(file, _json), Encoding.UTF8);
+            Write();
         }
         catch (Exception ex)
         {
@@ -363,7 +374,18 @@ public static class FilterConfig
         }
     }
 
-    private static IEnumerable<string> AllKnownIds() =>
+    /// <summary>Writes the current set, preserving the readme block.</summary>
+    private static void Write()
+    {
+        Directory.CreateDirectory(ConfigDirectory);
+        var file = File.Exists(ConfigPath)
+            ? JsonSerializer.Deserialize<ConfigFile>(File.ReadAllText(ConfigPath), _json) ?? new ConfigFile()
+            : new ConfigFile();
+        file.Disabled = SnapshotDisabled().ToList();
+        File.WriteAllText(ConfigPath, JsonSerializer.Serialize(file, _json), Encoding.UTF8);
+    }
+
+    internal static IEnumerable<string> AllKnownIds() =>
         SpireContentIds.AllEvents
             .Concat(SpireContentIds.AncientEvents)
             .Concat(SpireContentIds.AllNormalEncounters)

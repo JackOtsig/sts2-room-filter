@@ -58,14 +58,18 @@ public static class PoolGuard
     public static IReadOnlyList<Violation> ViolationsIfDisabled(
         string contentId, Func<string, bool> isCurrentlyDisabled)
     {
-        var before = Validate(isCurrentlyDisabled);
-        var after = Validate(id => string.Equals(id, contentId, StringComparison.Ordinal)
-                                   || isCurrentlyDisabled(id));
+        return NewViolations(isCurrentlyDisabled,
+            id => string.Equals(id, contentId, StringComparison.Ordinal) || isCurrentlyDisabled(id));
+    }
 
-        // Only report violations the toggle would NEWLY cause, so an already-broken config
-        // (hand-edited JSON) does not make every other toggle un-clickable.
-        var existing = before.Select(v => (v.ActId, v.Category)).ToHashSet();
-        return after.Where(v => !existing.Contains((v.ActId, v.Category))).ToList();
+    /// <summary>
+    /// Only the violations a change would NEWLY cause, so an already-broken config (hand-edited
+    /// JSON) does not make every other toggle un-clickable.
+    /// </summary>
+    public static IReadOnlyList<Violation> NewViolations(Func<string, bool> before, Func<string, bool> after)
+    {
+        var existing = Validate(before).Select(v => (v.ActId, v.Category)).ToHashSet();
+        return Validate(after).Where(v => !existing.Contains((v.ActId, v.Category))).ToList();
     }
 
     public static IReadOnlyList<Violation> Validate(Func<string, bool> isExcluded)

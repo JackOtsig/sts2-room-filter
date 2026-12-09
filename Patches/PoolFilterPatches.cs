@@ -3,6 +3,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.Saves;
 
 namespace Sts2RoomFilter.Patches;
 
@@ -100,21 +101,7 @@ internal static class GenerateRoomsPatch
 
             if (_roomsField.GetValue(__instance) is not RoomSet rooms) return;
 
-            string act = __instance.Id.Entry;
-            PruneList(rooms.events, e => e.Id.Entry, $"{act} events");
-            PruneList(rooms.normalEncounters, e => e.Id.Entry, $"{act} fights");
-            PruneList(rooms.eliteEncounters, e => e.Id.Entry, $"{act} elites");
-            ReplaceBossIfDisabled(__instance, rooms, act);
-            ReplaceAncientIfDisabled(__instance, rooms, act);
-
-            // Enforcement, not a safety net: if the filter emptied a category the run must NOT
-            // start. Refusing here aborts run setup with a clear message (the game returns to the
-            // menu and stays alive) instead of limping on to a DivideByZeroException from
-            // RoomSet's `list[visited % list.Count]` thirty floors later.
-            //
-            // The menu already refuses toggles that would cause this, so reaching it means a
-            // hand-edited filter.json.
-            RefuseIfAnyCategoryEmpty(rooms, act);
+            Prune(__instance, rooms);
         }
         catch (FilterTooStrictException)
         {
@@ -129,23 +116,75 @@ internal static class GenerateRoomsPatch
         }
     }
 
+    private static void Prune(ActModel model, RoomSet rooms)
+    {
+        string act = model.Id.Entry;
+        bool hadAncient = rooms.HasAncient;   // a saved first run has none in Act 1
+        PruneList(rooms.events, e => e.Id.Entry, $"{act} events");
+        PruneList(rooms.normalEncounters, e => e.Id.Entry, $"{act} fights");
+        PruneList(rooms.eliteEncounters, e => e.Id.Entry, $"{act} elites");
+        ReplaceBossIfDisabled(model, rooms, act);
+        ReplaceAncientIfDisabled(model, rooms, act);
+
+        // Enforcement, not a safety net: if the filter emptied a category the run must NOT
+        // start. Refusing here aborts run setup with a clear message (the game returns to the
+        // menu and stays alive) instead of limping on to a DivideByZeroException from
+        // RoomSet's `list[visited % list.Count]` thirty floors later.
+        //
+        // The menu already refuses toggles that would cause this, so reaching it means a
+        // hand-edited filter.json.
+        RefuseIfAnyCategoryEmpty(rooms, act, hadAncient);
+    }
+
+    /// <summary>
+    /// Takes disabled content out of a saved run that is still in its first room. If that can't be
+    /// done for one of the acts, this throws and the save is as it was.
+    /// </summary>
+    internal static void PruneSave(SerializableRun run, Func<string, bool> isDisabled)
+    {
+        _isDisabled = isDisabled;
+        var pruned = run.Acts.Select(act =>
+        {
+            var model = ModelDb.GetById<ActModel>(act.Id!);
+            var rooms = RoomSet.FromSave(act.SerializableRooms);
+            Prune(model, rooms);
+            ReplaceSecondBossIfDisabled(model, rooms);
+            return rooms.ToSave();
+        }).ToList();
+        for (int i = 0; i < pruned.Count; i++) run.Acts[i].SerializableRooms = pruned[i];
+    }
+
+    /// <summary>A save already has the second boss of the highest ascensions. It can't be the same as the first.</summary>
+    private static void ReplaceSecondBossIfDisabled(ActModel act, RoomSet rooms)
+    {
+        if (rooms.SecondBoss is not { } second || (!_isDisabled(second.Id.Entry) && second.Id != rooms.Boss.Id)) return;
+
+        // With only one boss allowed, the second has to be a disabled one.
+        rooms.SecondBoss = act.AllBossEncounters
+            .Where(e => e.Id != rooms.Boss.Id)
+            .OrderBy(e => _isDisabled(e.Id.Entry)).ThenBy(e => e.Id.Entry, StringComparer.Ordinal)
+            .FirstOrDefault() ?? second;
+        Main.Logger.Info($"{act.Id.Entry}: second boss {second.Id.Entry} replaced by {rooms.SecondBoss.Id.Entry}.");
+    }
+
     /// <summary>
     /// Abort run setup if the filter left any room type with nothing to draw from.
     /// </summary>
-    private static void RefuseIfAnyCategoryEmpty(RoomSet rooms, string act)
+    private static void RefuseIfAnyCategoryEmpty(RoomSet rooms, string act, bool needsAncient)
     {
         var empty = new List<string>();
         if (rooms.events.Count == 0) empty.Add("events (? rooms)");
         if (rooms.normalEncounters.Count == 0) empty.Add("monster rooms");
         if (rooms.eliteEncounters.Count == 0) empty.Add("elite rooms");
         if (rooms.Boss is null) empty.Add("bosses");
-        if (!rooms.HasAncient) empty.Add("Ancients");
+        if (needsAncient && !rooms.HasAncient) empty.Add("Ancients");
 
         if (empty.Count == 0) return;
 
         string message =
             $"Room Filter: {act} has no {string.Join(", no ", empty)} enabled, so this run cannot " +
-            "be generated. Re-enable at least one of each in Settings > Rooms (or in filter.json).";
+            "be generated. Allow at least one of each in Room Filter's settings in SSMM, in Settings > Rooms " +
+            "if you don't have SSMM, or in filter.json.";
         Main.Logger.Error(message);
         throw new FilterTooStrictException(message);
     }

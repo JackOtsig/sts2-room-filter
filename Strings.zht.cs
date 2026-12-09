@@ -31,19 +31,39 @@ internal static partial class L
         ["{0} cannot be disabled: at least one of every room type must stay enabled in each act."] =
             "無法禁用{0}：每個階段的每種房間都必須至少保留一項啟用。",
 
+        // Question to the host when someone doesn't have the mod
+        ["Use your room filter?"] = "使用你的房間過濾？",
+        ["Not everyone has Room Filter ({0}), so this run started with every room.\n\n" +
+         "To use your list, reload the run once. The others go back to the main menu and have to join you again."] =
+            "有玩家沒有安裝Room Filter（{0}），因此本局以所有房間開始。\n\n要使用你的列表，需要重新載入本局一次。其他玩家會回到主選單，需要重新加入。",
+        ["Reload"] = "重新載入",
+        ["Keep all rooms"] = "保留所有房間",
+
         // SSMM: settings and Control Panel
         ["Filter rooms"] =
             "過濾房間",
-        ["Turn this off to play with every room without losing your checkboxes. Applies to your next run. In co-op, the host's choice counts."] =
-            "關閉後會使用所有房間，但會保留你的勾選。從下一局開始生效。聯機時以房主的設定為準。",
+        ["Turn this off to play with every room without losing your checkboxes."] =
+            "關閉後會使用所有房間，但會保留你的勾選。",
+        ["Rooms that can appear"] =
+            "可以出現的房間",
+        ["Untick a fight, elite, boss, event or Ancient and the map stops generating it."] =
+            "取消勾選某個戰鬥、菁英、Boss、事件或遠古之民後，地圖就不再生成它。",
+        ["At least one of every room type has to stay on in each act."] =
+            "每個階段的每種房間都必須至少保留一項。",
+        ["Room Filter couldn't start on this version of the game, so no rooms are filtered."] =
+            "Room Filter無法在此遊戲版本上啟動，因此不會過濾任何房間。",
+        ["Your filter.json can't be read, so no rooms are filtered. Fix or delete it, then restart the game."] =
+            "無法讀取你的filter.json，因此不會過濾任何房間。請修復或刪除該檔案，然後重新啟動遊戲。",
         ["Show what's turned off"] =
             "顯示已禁用的房間",
         ["Every room is allowed."] =
             "所有房間都已允許。",
         ["Allow every room again"] =
             "重新允許所有房間",
-        ["Ticks every checkbox. Your old list is kept next to it as filter.backup.json."] =
-            "勾選所有選項。舊列表會在同一位置儲存為filter.backup.json。",
+        ["Your old list is kept next to it as filter.backup.json."] =
+            "舊列表會在同一位置儲存為filter.backup.json。",
+        ["This ticks every room in Room Filter's list."] =
+            "這會勾選Room Filter列表中的所有房間。",
         ["Every room is allowed again, from your next run."] =
             "從下一局開始，所有房間都會重新允許。",
     };

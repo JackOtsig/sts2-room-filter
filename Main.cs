@@ -9,17 +9,23 @@ namespace Sts2RoomFilter;
 public static class Main
 {
     public const string ModId = "Sts2RoomFilter";
-    public const string Version = "0.4.0";
+    public const string Version = "0.5.0";
 
     /// <summary>The game build this was verified against. Keep in step with the csproj + manifest.</summary>
     public const string VerifiedAgainstGameVersion = "0.111.1";
 
     public static Logger Logger { get; } = new(ModId, LogType.Generic);
 
+    /// <summary>The patches are in. False when a game update moved something and the mod switched itself off.</summary>
+    internal static bool Running { get; private set; }
+
     public static void Initialize()
     {
         try
         {
+            // First, even if the rest can't start: SSMM shows the list either way.
+            FilterConfig.Load();
+
             // Fail closed on a moved target rather than binding something half-working.
             if (!Patches.GenerateRoomsPatch.Resolve(out string? error))
             {
@@ -34,14 +40,14 @@ public static class Main
             if (!Patches.HostFilterSync.Resolve(out string? syncError))
                 Logger.Error($"Co-op filter sync disabled: {syncError}. Co-op runs will be unfiltered.");
 
-            FilterConfig.Load();
             ReportGuardViolations();
 
             var harmony = new Harmony(ModId);
             harmony.PatchAll(Assembly.GetExecutingAssembly());
+            Running = true;
 
-            // Adds the "Rooms" tab to the game's own Settings screen. Never throws into the
-            // loader; if injection fails the mod still works via filter.json.
+            // For players without SSMM: the "Rooms" tab in the game's own Settings screen. Never
+            // throws into the loader; if injection fails the mod still works via filter.json.
             Ui.SettingsTabInjector.Install();
             Logger.Info($"{ModId} {Version} initialised (verified against game {VerifiedAgainstGameVersion}). " +
                         $"Config: {FilterConfig.ConfigPath}");

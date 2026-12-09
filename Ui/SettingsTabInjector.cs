@@ -11,7 +11,8 @@ using Sts2Loc;
 namespace Sts2RoomFilter.Ui;
 
 /// <summary>
-/// Adds a "Room Filter" tab to the game's own Settings screen, built from the game's own nodes.
+/// Adds a "Rooms" tab to the game's own Settings screen, built from the game's own nodes. Only for
+/// players without SSMM, or with one from before checklists: the others have the list in SSMM.
 ///
 /// WHY NO HARMONY: NSettingsTabManager is a Godot node, so we just watch SceneTree.NodeAdded and
 /// act when one appears. Same approach ModConfig-STS2 uses.
@@ -63,12 +64,12 @@ internal static class SettingsTabInjector
         }
 
         tree.NodeAdded += OnNodeAdded;
-        Main.Logger.Info("Watching for the Settings screen to add the Room Filter tab.");
     }
 
     private static void OnNodeAdded(Node node)
     {
-        if (node is not NSettingsTabManager manager) return;
+        // Asked here, not in Install: SSMM sets its level after every mod has loaded.
+        if (node is not NSettingsTabManager manager || ModMenuPage.ShowsCheckboxes) return;
 
         // _tabs is populated in the manager's own _Ready, so wait for it.
         manager.Connect(
@@ -209,7 +210,7 @@ internal static class SettingsTabInjector
                     // skipped when the panel wires focus neighbours. Headings cost no navigation.
                     pending.Add((label, heading.Level == 0
                         ? heading.Text
-                        : "   " + heading.Text));
+                        : "   " + (heading.Count > 0 ? L.F("{0} ({1})", heading.Text, heading.Count) : heading.Text)));
                     break;
                 }
 

@@ -1,5 +1,6 @@
 using System.Reflection;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Multiplayer.Game.Lobby;
 using MegaCrit.Sts2.Core.Multiplayer.Messages.Lobby;
 using MegaCrit.Sts2.Core.Multiplayer.Serialization;
@@ -23,9 +24,11 @@ namespace Sts2RoomFilter.Patches;
 /// Loaded runs and rejoins never call GenerateRooms -- their rooms come from the save -- so the
 /// run start is the only moment this has to cover.
 ///
-/// The affects_gameplay join gate guarantees every peer has this mod at this version. If the
-/// extra block is missing anyway (host's mod failed to initialise, so it is not filtering
-/// either), the reader is rewound and the client runs unfiltered, which matches the host.
+/// The mod is optional (affects_gameplay is false), so some players may not have it. The host only
+/// filters here when everyone has this exact version. Otherwise it sends no list and nobody filters,
+/// so all the maps still match, and <see cref="HostReload"/> offers the way that works without the
+/// mod. A client that gets no list (that, or a host without the mod) rewinds the reader and runs
+/// unfiltered, which matches the host.
 /// </summary>
 internal static class HostFilterSync
 {
@@ -70,6 +73,13 @@ internal static class HostFilterSync
     private static HashSet<string> SnapshotLocal() =>
         new(ModMenuPage.FilterRooms ? FilterConfig.SnapshotDisabled() : [], StringComparer.Ordinal);
 
+    private static string ModAndVersion => $"{Main.ModId}-{Main.Version}";   // as the game lists mods when players connect
+
+    private static List<ulong> PlayersWithoutMod(StartRunLobby lobby) =>
+        lobby.NetService is not INetHostGameService host ? []
+        : lobby.Players.Select(p => p.id)
+            .Where(id => id != host.NetId && host.GetVersionInfoForPeer(id)?.otherMods?.Contains(ModAndVersion) != true).ToList();
+
     /// <summary>Host: freeze the filter at the moment the run starts.</summary>
     [HarmonyPatch(typeof(StartRunLobby), "BeginRunForAllPlayers")]
     private static class BeginRunForAllPlayersPatch
@@ -77,12 +87,21 @@ internal static class HostFilterSync
         private static bool Prepare() => Ready;
 
         [HarmonyPrefix]
-        private static void Prefix()
+        private static void Prefix(StartRunLobby __instance)
         {
+            RunFilter = null;
+            FromHost = false;
             try
             {
-                RunFilter = SnapshotLocal();
-                FromHost = false;
+                var filter = SnapshotLocal();
+                var without = PlayersWithoutMod(__instance);
+                if (without.Count > 0)
+                {
+                    Main.Logger.Info($"{without.Count} player(s) don't have {ModAndVersion}, so this run starts unfiltered for everyone.");
+                    if (filter.Count > 0) HostReload.Offer(__instance, without, filter);
+                    return;
+                }
+                RunFilter = filter;
                 Main.Logger.Info($"Hosting a co-op run: sending this filter to every player " +
                                  $"({RunFilter.Count} disabled).");
             }
@@ -102,19 +121,9 @@ internal static class HostFilterSync
         [HarmonyPostfix]
         private static void Postfix(PacketWriter writer)
         {
-            // Build the full list BEFORE writing anything, so a failure can never leave half a
-            // block on the wire for the client to misread.
-            List<string> ids;
-            try
-            {
-                RunFilter ??= SnapshotLocal();
-                ids = RunFilter.OrderBy(id => id, StringComparer.Ordinal).ToList();
-            }
-            catch (Exception ex)
-            {
-                Main.Logger.Error($"Could not prepare the co-op filter, sending none: {ex}");
-                return;
-            }
+            // No list: the host doesn't filter this run either (see Prefix above).
+            if (RunFilter is null) return;
+            var ids = RunFilter.OrderBy(id => id, StringComparer.Ordinal).ToList();
 
             writer.WriteInt(Magic);
             writer.WriteInt(ids.Count);
