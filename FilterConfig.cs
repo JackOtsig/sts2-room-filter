@@ -228,27 +228,27 @@ public static class FilterConfig
             Toggles(L.T("Ancients"), AncientsTable, ancients);
         }
 
-        Act(L.F("ACT {0} - {1}", 1, ActName(SpireContentIds.Overgrowth.ActId)),
+        Act(L.F("Act {0} - {1}", 1, ActName(SpireContentIds.Overgrowth.ActId)),
             SpireContentIds.Overgrowth.WeakEncounters, SpireContentIds.Overgrowth.NormalEncounters,
             SpireContentIds.Overgrowth.Elites, SpireContentIds.Overgrowth.Bosses,
             SpireContentIds.Overgrowth.Events, SpireContentIds.Overgrowth.Ancients);
 
-        Act(L.F("ACT {0} - {1} (alternate biome)", 1, ActName(SpireContentIds.Underdocks.ActId)),
+        Act(L.F("Act {0} - {1} (Alternate Biome)", 1, ActName(SpireContentIds.Underdocks.ActId)),
             SpireContentIds.Underdocks.WeakEncounters, SpireContentIds.Underdocks.NormalEncounters,
             SpireContentIds.Underdocks.Elites, SpireContentIds.Underdocks.Bosses,
             SpireContentIds.Underdocks.Events, SpireContentIds.Underdocks.Ancients);
 
-        Act(L.F("ACT {0} - {1}", 2, ActName(SpireContentIds.Hive.ActId)),
+        Act(L.F("Act {0} - {1}", 2, ActName(SpireContentIds.Hive.ActId)),
             SpireContentIds.Hive.WeakEncounters, SpireContentIds.Hive.NormalEncounters,
             SpireContentIds.Hive.Elites, SpireContentIds.Hive.Bosses,
             SpireContentIds.Hive.Events, SpireContentIds.Hive.Ancients);
 
-        Act(L.F("ACT {0} - {1}", 3, ActName(SpireContentIds.Glory.ActId)),
+        Act(L.F("Act {0} - {1}", 3, ActName(SpireContentIds.Glory.ActId)),
             SpireContentIds.Glory.WeakEncounters, SpireContentIds.Glory.NormalEncounters,
             SpireContentIds.Glory.Elites, SpireContentIds.Glory.Bosses,
             SpireContentIds.Glory.Events, SpireContentIds.Glory.Ancients);
 
-        Heading(L.T("ANY ACT - SHARED CONTENT"), 0);
+        Heading(L.T("Any Act - Shared Content"), 0);
         Toggles(L.T("Events (? rooms)"), EventsTable, SpireContentIds.SharedEvents);
 
         // Anything the content data does not place in an act. Computed, not hardcoded, so a
@@ -279,7 +279,7 @@ public static class FilterConfig
 
         if (strays.Count > 0)
         {
-            Heading(L.T("NOT TIED TO ONE ACT"), 0);
+            Heading(L.T("Not Tied to One Act"), 0);
             Toggles(L.T("Content the game data does not assign to an act"), null, strays);
         }
 
@@ -310,9 +310,9 @@ public static class FilterConfig
         return Humanize(contentId);
     }
 
-    /// <summary>An act's name from the game's "acts" table (ActModel.Title), upper-cased like the stock English headings.</summary>
+    /// <summary>An act's name from the game's "acts" table (ActModel.Title), as the game writes it.</summary>
     private static string ActName(string actId) =>
-        (GameText("acts", actId + ".title") ?? Humanize(actId)).ToUpperInvariant();
+        GameText("acts", actId + ".title") ?? Humanize(actId);
 
     private static string? GameText(string table, string key)
     {

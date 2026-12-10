@@ -3,7 +3,7 @@
   "name": "Room Filter",
   "author": "Jack",
   "description": "A checkbox per event, encounter, elite, boss and Ancient. Unticked content is excluded from map generation pools. In co-op the host's choices apply, and only the host needs the mod.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "has_pck": false,
   "has_dll": true,
   "affects_gameplay": false,

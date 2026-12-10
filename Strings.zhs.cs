@@ -14,10 +14,10 @@ internal static partial class L
 
         // Menu headings
         ["In co-op, the host's choices apply to everyone"] = "多人游戏中，所有人都以房主的选择为准",
-        ["ACT {0} - {1}"] = "阶段{0}：{1}",
-        ["ACT {0} - {1} (alternate biome)"] = "阶段{0}：{1}（另一种区域）",
-        ["ANY ACT - SHARED CONTENT"] = "任意阶段：共享内容",
-        ["NOT TIED TO ONE ACT"] = "不限阶段",
+        ["Act {0} - {1}"] = "阶段{0}：{1}",
+        ["Act {0} - {1} (Alternate Biome)"] = "阶段{0}：{1}（另一种区域）",
+        ["Any Act - Shared Content"] = "任意阶段：共享内容",
+        ["Not Tied to One Act"] = "不限阶段",
         ["{0} ({1})"] = "{0}（{1}）",
         ["Opening fights"] = "开场战斗",
         ["Normal monster rooms"] = "普通敌人房间",

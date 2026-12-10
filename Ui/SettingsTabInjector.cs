@@ -51,6 +51,10 @@ internal static class SettingsTabInjector
     private const int SubHeadingHeight = 34;
     private const int ActHeadingHeight = 44;
 
+    /// <summary>The stock settings rows' label sizes: up to 28 px, never below 18 px when shrunk to fit.</summary>
+    private const int MinFontSize = 18;
+    private const int MaxFontSize = 28;
+
     private static bool _structureLogged;
     /// <summary>Suppresses the Toggled handler while we set initial tick states.</summary>
     private static bool _applyingInitialState;
@@ -201,6 +205,8 @@ internal static class SettingsTabInjector
                     label.FitContent = true;
                     label.ScrollActive = false;
                     label.AutowrapMode = TextServer.AutowrapMode.Off;
+                    label.MinFontSize = MinFontSize;
+                    label.MaxFontSize = MaxFontSize;
                     label.CustomMinimumSize = new Vector2(
                         label.CustomMinimumSize.X,
                         heading.Level == 0 ? ActHeadingHeight : SubHeadingHeight);
@@ -380,18 +386,18 @@ internal static class SettingsTabInjector
 
     /// <summary>
     /// Godot's stock tooltip is a plain Label themed from its owner control, and the default theme
-    /// font has no Chinese glyphs. Give the owner a theme that only sets the tooltip font (every
-    /// other theme lookup falls through to the game's theme), using the game's own locale font.
+    /// font has no Chinese glyphs. Give the owner a theme that only sets the tooltip's size and font
+    /// (every other theme lookup falls through to the game's theme), using the game's own locale font.
     /// </summary>
     private static void UseLocaleTooltipFont(Control control)
     {
         try
         {
             if (control.Theme is not null) return;
-            var font = FontManager.GetSubstituteFont(L.Lang, FontType.Regular);
-            if (font is null) return;   // English and other languages the default font covers
             var theme = new Theme();
-            theme.SetFont("font", "TooltipLabel", font);
+            theme.SetFontSize("font_size", "TooltipLabel", MinFontSize);
+            var font = FontManager.GetSubstituteFont(L.Lang, FontType.Regular);
+            if (font is not null) theme.SetFont("font", "TooltipLabel", font);   // null: the default font covers the language
             control.Theme = theme;
         }
         catch { /* cosmetic */ }

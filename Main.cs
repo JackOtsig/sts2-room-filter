@@ -9,7 +9,7 @@ namespace Sts2RoomFilter;
 public static class Main
 {
     public const string ModId = "Sts2RoomFilter";
-    public const string Version = "0.5.0";
+    public const string Version = "0.5.1";
 
     /// <summary>The game build this was verified against. Keep in step with the csproj + manifest.</summary>
     public const string VerifiedAgainstGameVersion = "0.111.1";

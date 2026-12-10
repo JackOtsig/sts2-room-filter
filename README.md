@@ -29,6 +29,12 @@ Other players' own checkboxes are ignored.
 - Room names come from the game's own text, so they show in your language. The mod's own text is in English or Chinese (Simplified or Traditional).
 - Sections don't collapse in the Rooms tab, so it's a long scroll. They do in SSMM.
 
+![](docs/image.png)
+
+![](docs/01-nossmm-roomfilter-settings-tab.png)
+
+![](docs/02-ssmm-ssmm-sts2roomfilter.png)
+
 ## Building
 
 You need the .NET 9 SDK. Run `dotnet build -c Release`. It uses your installed copy of the game if it finds one, and public reference assemblies if it doesn't. The mod is `bin/Release/net9.0/Sts2RoomFilter.dll` plus `Sts2RoomFilter.json`.
